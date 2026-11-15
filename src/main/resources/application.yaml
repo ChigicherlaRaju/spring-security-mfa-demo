@@ -1,0 +1,38 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: spring-security-mfa-demo
+  main:
+    lazy-initialization: true
+  profiles:
+    active:
+      - elevated-security
+      #      - custom-pages
+  datasource:
+    url: jdbc:h2:mem:mfadb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+# Logs
+logging:
+  level:
+    '[org.springframework.security]': DEBUG
+    '[org.springframework.core.env]': DEBUG
+
+# Application configurations
+app:
+  security:
+    ott:
+      expires-in: 5m # Supports s (seconds), m (minutes), h (hours)
