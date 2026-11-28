@@ -39,7 +39,7 @@ This project showcases how to enforce step-up/multi-factor authentication in a S
 ## 🏗 Project Structure & Components
 
 ```text
-spring-security-mfa-demo-1
+spring-security-mfa-demo
 ├── pom.xml                                      # Maven dependencies and build configuration
 └── src/main
     ├── java/com/raju/learning
