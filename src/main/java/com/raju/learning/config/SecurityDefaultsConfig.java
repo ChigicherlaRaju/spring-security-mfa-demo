@@ -29,7 +29,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authorization.EnableMultiFactorAuthentication;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.ott.DefaultGenerateOneTimeTokenRequestResolver;
@@ -39,16 +39,19 @@ import org.springframework.security.web.authentication.ott.OneTimeTokenGeneratio
 import com.raju.learning.model.AppUser;
 import com.raju.learning.repository.AppUserRepository;
 
+// @formatter:off
+
 @Configuration(proxyBeanMethods = false)
 @EnableMultiFactorAuthentication(authorities = {PASSWORD_AUTHORITY, OTT_AUTHORITY})
 @Slf4j
 class SecurityDefaultsConfig {
 
   @Bean
-  SecurityFilterChain app(HttpSecurity http, AuthorizationManager<Object> passwordIn1m,
+  SecurityFilterChain app(HttpSecurity http,
+      AuthorizationManager<Object> passwordIn1m,
       GenerateOneTimeTokenRequestResolver ottRequestResolver,
       ObjectProvider<Customizer<HttpSecurity>> customizers) {
-    
+    log.debug("Creating SecurityFilterChain for handling requests!!");
     http.authorizeHttpRequests((authz) -> authz
             .requestMatchers(PathRequest.toH2Console()).permitAll()
             .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
@@ -70,6 +73,7 @@ class SecurityDefaultsConfig {
 
   @Bean
   AuthorizationManager<Object> passwordIn1m() {
+    log.debug("Creating AuthorizationManager for handling password for 1 minute!!");
     return AuthorizationManagerFactories.multiFactor()
         .requireFactor((f) -> f.passwordAuthority().validDuration(Duration.ofMinutes(1)))
         .requireFactor(RequiredFactor.Builder::ottAuthority)
@@ -79,11 +83,14 @@ class SecurityDefaultsConfig {
 
   @Bean
   PasswordEncoder passwordEncoder() {
-    return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    log.debug("Creating PasswordEncoder for handling password encoding!!");
+    // return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    return new BCryptPasswordEncoder();
   }
 
   @Bean
   CommandLineRunner seedDefaultUser(AppUserRepository userRepository, PasswordEncoder passwordEncoder) {
+    log.debug("Seeding some sample data!!");
     return (_) -> {
       if (userRepository.findByUsername("user").isEmpty()) {
         userRepository.save(AppUser.builder()
@@ -98,8 +105,8 @@ class SecurityDefaultsConfig {
   }
 
   @Bean
-  GenerateOneTimeTokenRequestResolver ottRequestResolver(
-      @Value("${app.security.ott.expires-in:2m}") Duration expiresIn) {
+  GenerateOneTimeTokenRequestResolver ottRequestResolver(@Value("${app.security.ott.expires-in:2m}") Duration expiresIn) {
+    log.debug("Creating GenerateOneTimeTokenRequestResolver for handling one time token for time: {}!!", expiresIn);
     DefaultGenerateOneTimeTokenRequestResolver resolver = new DefaultGenerateOneTimeTokenRequestResolver();
     resolver.setExpiresIn(expiresIn);
     return resolver;
@@ -120,15 +127,14 @@ class SecurityDefaultsConfig {
   static final class LoggingOneTimeTokenGenerationSuccessHandler implements OneTimeTokenGenerationSuccessHandler {
 
     private static final String TOKEN_TEMPLATE = """
-        ********************************************************
+        \n********************************************************
         
         Use this one-time token: %s
         
         ********************************************************""";
 
     @Override
-    public void handle(@NonNull HttpServletRequest request, HttpServletResponse response, OneTimeToken oneTimeToken)
-        throws IOException {
+    public void handle(@NonNull HttpServletRequest request, HttpServletResponse response, OneTimeToken oneTimeToken) throws IOException {
       log.info("{}", String.format(TOKEN_TEMPLATE, oneTimeToken.getTokenValue()));
       response.sendRedirect("/login/ott");
     }
@@ -136,3 +142,5 @@ class SecurityDefaultsConfig {
   }
 
 }
+
+//@formatter:on

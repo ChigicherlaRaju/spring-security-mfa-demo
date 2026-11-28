@@ -22,8 +22,7 @@ class OttLoginConfig {
 
   @Bean
   Customizer<HttpSecurity> ottLogin() {
-    return (http) -> http
-        .authorizeHttpRequests((authz) -> authz.requestMatchers(PATH).permitAll())
+    return (http) -> http.authorizeHttpRequests((authz) -> authz.requestMatchers(PATH).permitAll())
         .oneTimeTokenLogin((ott) -> ott.loginPage(PATH));
   }
 

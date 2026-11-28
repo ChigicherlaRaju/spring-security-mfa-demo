@@ -14,7 +14,7 @@ public class ExpiredOttCleanupJob {
 
   private final JdbcOperations jdbcOperations;
 
-  @Scheduled(fixedRate = 300_000) // Runs every 5 minutes
+  @Scheduled(fixedRate = 60_000) // Runs every minute
   public void deleteExpiredTokens() {
     int deleted = jdbcOperations.update(
         "DELETE FROM one_time_tokens WHERE expires_at < ?",

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @EnableScheduling
 public class SpringSecurityMfaDemoApplication {
 
+  @SuppressWarnings("resource")
   static void main(String[] args) {
     SpringApplication.run(SpringSecurityMfaDemoApplication.class, args);
   }
